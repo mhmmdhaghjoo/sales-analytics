@@ -1,4 +1,4 @@
-name: marketing-analytics
+name: sales-analytics
 channels:
   - conda-forge
   - nodefaults

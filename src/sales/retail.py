@@ -1,4 +1,4 @@
-"""Online Retail II: loading, cleaning, RFM features and the customer-value split."""
+"""Online Retail II: loading, the two cleaning views (sales reporting and customer analysis), RFM and the customer-value split."""
 from __future__ import annotations
 
 from dataclasses import dataclass, field
@@ -42,6 +42,51 @@ class CleaningLog:
         return pd.DataFrame(self.steps, columns=["step", "rows_before", "rows_removed"])
 
 
+def is_product(stock_code: pd.Series) -> pd.Series:
+    code = stock_code.str.upper()
+    return ~code.isin({c.upper() for c in NON_PRODUCT_CODES}) & ~code.str.startswith("GIFT_")
+
+
+def sales_year(ts: pd.Series) -> pd.Series:
+    """The sales year runs December to November, so the Christmas season is not split.
+    December 2009 to November 2010 is sales year 2010."""
+    return ts.dt.year + (ts.dt.month == 12).astype(int)
+
+
+def sales_lines(df: pd.DataFrame) -> tuple[pd.DataFrame, CleaningLog]:
+    """Product lines for sales reporting: invoices and cancellations, guest orders included.
+
+    Cancellations stay in, with negative revenue, so that net sales = invoiced - cancelled.
+    Every rule is logged with its row count.
+    """
+    log = CleaningLog()
+
+    out = df.drop_duplicates()
+    log.add("exact duplicate rows", df, out)
+
+    nxt = out[is_product(out["StockCode"])]
+    log.add("non-product codes (postage, fees, adjustments)", out, nxt)
+    out = nxt
+
+    nxt = out[out["Price"] > 0]
+    log.add("zero price (stock corrections, samples)", out, nxt)
+    out = nxt
+
+    cancel = out["Invoice"].str.startswith("C")
+    nxt = out[(cancel & (out["Quantity"] < 0)) | (~cancel & (out["Quantity"] > 0))]
+    log.add("quantity sign does not match the document type", out, nxt)
+    out = nxt
+
+    out = out.assign(
+        is_cancellation=out["Invoice"].str.startswith("C"),
+        is_guest=out["CustomerID"].isna(),
+        Revenue=out["Quantity"] * out["Price"],
+        Month=out["InvoiceDate"].dt.to_period("M").dt.to_timestamp(),
+        SalesYear=sales_year(out["InvoiceDate"]),
+    )
+    return out.reset_index(drop=True), log
+
+
 def clean(df: pd.DataFrame) -> tuple[pd.DataFrame, CleaningLog]:
     """Keep completed product sales to identified customers. Every rule is logged with its row count."""
     log = CleaningLog()
@@ -57,8 +102,7 @@ def clean(df: pd.DataFrame) -> tuple[pd.DataFrame, CleaningLog]:
     log.add("no customer ID (guest checkout)", out, nxt)
     out = nxt
 
-    code = out["StockCode"].str.upper()
-    nxt = out[~code.isin({c.upper() for c in NON_PRODUCT_CODES}) & ~code.str.startswith("GIFT_")]
+    nxt = out[is_product(out["StockCode"])]
     log.add("non-product codes (postage, fees, adjustments)", out, nxt)
     out = nxt
 
