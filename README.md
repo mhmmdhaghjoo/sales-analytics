@@ -85,3 +85,6 @@ The data set is from the UCI Machine Learning Repository and is licensed under [
 - Chen, D. (2012). *Online Retail II* [Dataset]. UCI Machine Learning Repository. https://doi.org/10.24432/C5CG6D
 
 The analysis and code are my own. The data is used as published; the cleaning steps are in `src/sales/retail.py` and notebooks 1 and 3.
+
+## Licence
+Code, notebooks and figures: [MIT](LICENSE). The data set is not part of this repository and keeps its own licence, CC BY 4.0 (see above).
