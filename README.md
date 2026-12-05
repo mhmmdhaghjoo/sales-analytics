@@ -1,5 +1,7 @@
 # Sales analytics in Python
 
+> Case study: [mhmmdhaghjoo.github.io/sales-analytics](https://mhmmdhaghjoo.github.io/sales-analytics/) · Author: [Mohammad Haghjoo](https://www.linkedin.com/in/mhmmdhaghjoo/) on LinkedIn
+
 The yearly sales review of an online wholesaler, done in Python on two years of real invoice data (about one million lines):
 
 1. **How did the year go?** Net sales, orders, order value, cancellations and countries, sales year against sales year.
