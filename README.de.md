@@ -1,6 +1,6 @@
 # Sales analytics in Python
 
-[English](README.md) · **Deutsch**
+[English](README.md) · **Deutsch** · [![tests](https://github.com/mhmmdhaghjoo/sales-analytics/actions/workflows/tests.yml/badge.svg)](https://github.com/mhmmdhaghjoo/sales-analytics/actions/workflows/tests.yml)
 
 > Fallstudie: [mhmmdhaghjoo.github.io/de/sales-analytics](https://mhmmdhaghjoo.github.io/de/sales-analytics/) · Autor: [Mohammad Haghjoo](https://www.linkedin.com/in/mhmmdhaghjoo/) auf LinkedIn
 
